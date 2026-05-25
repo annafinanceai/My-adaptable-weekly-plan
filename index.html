@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Матрица задач на неделю</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Планирование недели</p>
+        <h1>Матрица задач</h1>
+      </div>
+      <button class="new-task-button" type="button" aria-label="Создать новую задачу">
+        <span aria-hidden="true">+</span>
+        Новая задача
+      </button>
+    </header>
+
+    <main class="workspace" aria-label="Рабочая область планирования">
+      <section class="matrix-panel" aria-label="Приоритеты">
+        <div class="section-heading">
+          <p class="eyebrow">Приоритеты</p>
+        </div>
+
+        <div class="matrix-grid">
+          <article class="quadrant quadrant-critical" data-category="important-urgent">
+            <h3>Важно и срочно</h3>
+            <div class="tasks-list" data-task-list="important-urgent" aria-label="Задачи: важно и срочно"></div>
+          </article>
+
+          <article class="quadrant quadrant-important" data-category="important-not-urgent">
+            <h3>Важно, не срочно</h3>
+            <div class="tasks-list" data-task-list="important-not-urgent" aria-label="Задачи: важно, не срочно"></div>
+          </article>
+
+          <article class="quadrant quadrant-urgent" data-category="not-important-urgent">
+            <h3>Не важно, срочно</h3>
+            <div class="tasks-list" data-task-list="not-important-urgent" aria-label="Задачи: не важно, срочно"></div>
+          </article>
+
+          <article class="quadrant quadrant-calm" data-category="not-important-not-urgent">
+            <h3>Не важно, не срочно</h3>
+            <div class="tasks-list" data-task-list="not-important-not-urgent" aria-label="Задачи: не важно, не срочно"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="calendar-panel" aria-labelledby="calendar-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Календарь</p>
+            <h2 id="calendar-title">Гибкий график</h2>
+          </div>
+          <div class="week-nav" aria-label="Переключение недель">
+            <button class="week-nav-button" id="prev-week-button" type="button" aria-label="Предыдущая неделя">‹</button>
+            <span class="week-range" id="week-range"></span>
+            <button class="week-nav-button" id="next-week-button" type="button" aria-label="Следующая неделя">›</button>
+          </div>
+        </div>
+
+        <section class="analytics-panel" aria-labelledby="analytics-title">
+          <div class="analytics-header">
+            <div>
+              <p class="eyebrow">Аналитика</p>
+              <h3 id="analytics-title">Индекс перегрузки</h3>
+            </div>
+            <label class="analytics-date-field">
+              <span>День</span>
+              <input id="analytics-date" type="date">
+            </label>
+          </div>
+
+          <div class="analytics-metrics">
+            <div class="analytics-metric">
+              <span>Загрузка</span>
+              <strong id="analytics-load">0%</strong>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill progress-fill-load" id="analytics-load-bar"></div>
+              </div>
+            </div>
+            <div class="analytics-metric">
+              <span>Уровень</span>
+              <strong id="analytics-level">Комфортно</strong>
+            </div>
+            <div class="analytics-metric">
+              <span>Прогресс</span>
+              <strong id="analytics-progress">0 / 0</strong>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill progress-fill-done" id="analytics-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-details">
+            <div class="priority-progress-section">
+              <div class="analytics-subhead">
+                <h4>По срочности и важности</h4>
+                <span id="analytics-priority-total">0 задач за день</span>
+              </div>
+              <div class="priority-progress-grid" id="analytics-priority-progress"></div>
+            </div>
+            <div class="free-windows-section">
+              <div class="analytics-subhead">
+                <h4>Свободные окна</h4>
+                <span id="analytics-free-count">0 свободных окон</span>
+              </div>
+              <ul class="free-windows-list" id="analytics-free-windows"></ul>
+            </div>
+            <div class="recommendations-section">
+              <div class="analytics-subhead">
+                <h4>Контроль состояния</h4>
+                <span id="analytics-load-note">загрузка 0%</span>
+              </div>
+              <div class="recommendation-cards" id="analytics-recommendations"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="calendar-shell" id="week-calendar" aria-label="Календарная сетка недели"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="task-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <form class="task-form" id="task-form">
+        <header class="modal-header">
+          <h2 id="task-modal-title">Новая задача</h2>
+          <button class="icon-button" type="button" data-modal-close aria-label="Закрыть окно">×</button>
+        </header>
+
+        <input type="hidden" id="task-id" name="id">
+        <div class="task-warning" id="task-move-warning" hidden>
+          Задача переносилась несколько раз. Разбейте ее на шаги
+        </div>
+
+        <div class="form-grid">
+          <label class="form-field form-field-full">
+            <span>Название</span>
+            <input id="task-title" name="title" type="text" required autocomplete="off">
+          </label>
+
+          <label class="form-field form-field-full">
+            <span>Описание</span>
+            <textarea id="task-description" name="description" rows="3"></textarea>
+          </label>
+
+          <label class="form-field">
+            <span>Квадрант</span>
+            <select id="task-category" name="category">
+              <option value="important-urgent">Важно и срочно</option>
+              <option value="important-not-urgent">Важно, не срочно</option>
+              <option value="not-important-urgent">Не важно, срочно</option>
+              <option value="not-important-not-urgent">Не важно, не срочно</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Длительность, мин.</span>
+            <input id="task-duration" name="duration" type="number" min="15" step="15" required>
+          </label>
+
+          <label class="form-field">
+            <span>Дата</span>
+            <input id="task-date" name="date" type="date">
+          </label>
+
+          <label class="form-field">
+            <span>Время начала</span>
+            <input id="task-start-time" name="startTime" type="time">
+          </label>
+
+          <label class="form-field">
+            <span>Повтор</span>
+            <select id="task-repeat-rule" name="repeatRule">
+              <option value="none">Нет</option>
+              <option value="daily">Ежедневно</option>
+              <option value="weekdays">По будням</option>
+              <option value="weekly">Еженедельно</option>
+              <option value="monthly">Ежемесячно</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Повторять до</span>
+            <input id="task-repeat-until" name="repeatUntil" type="date">
+          </label>
+
+          <label class="form-field">
+            <span>Делегирование</span>
+            <select id="task-is-delegated" name="isDelegated">
+              <option value="false">Нет</option>
+              <option value="true">Да</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Исполнитель</span>
+            <input id="task-delegate-to" name="delegateTo" type="text" autocomplete="off">
+          </label>
+
+          <label class="form-field form-field-full">
+            <span>Комментарий</span>
+            <textarea id="task-comment" name="comment" rows="3"></textarea>
+          </label>
+        </div>
+
+        <footer class="modal-actions">
+          <div class="modal-actions-secondary">
+            <button class="copy-task-button" id="copy-task-button" type="button">Копировать</button>
+            <button class="delete-task-button" id="delete-task-button" type="button">Удалить</button>
+          </div>
+          <div class="modal-actions-main">
+            <button class="secondary-button" type="button" data-modal-close>Отмена</button>
+            <button class="primary-button" type="submit">Сохранить</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
